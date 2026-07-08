@@ -4,6 +4,13 @@ Track a shared household mortgage — contributions, current balance, and a
 projected payoff date — plus rent and expenses across multiple rental
 properties. Multi-user: everyone in a household shares the same data.
 
+## Getting the code
+
+```bash
+git clone https://github.com/fury148/mortgage-calculator.git
+cd mortgage-calculator
+```
+
 ## Local development
 
 ```bash
@@ -23,6 +30,8 @@ ambiguity (see the comment in `.env.example`).
 
 ## Self-hosting with Docker
 
+### Option A: build from source
+
 ```bash
 cp .env.example .env
 # edit .env: set NEXTAUTH_SECRET (openssl rand -base64 32) and NEXTAUTH_URL
@@ -30,12 +39,36 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
+### Option B: pull the prebuilt image
+
+A prebuilt image is published at
+[`fury148/mortgage-calculator`](https://hub.docker.com/r/fury148/mortgage-calculator)
+on Docker Hub. Point `docker-compose.yml`'s `build: .` at `image:
+fury148/mortgage-calculator:latest` instead, or run it directly:
+
+```bash
+docker run -d \
+  --name mortgage-calculator \
+  -p 3000:3000 \
+  -e NEXTAUTH_SECRET="$(openssl rand -base64 32)" \
+  -e NEXTAUTH_URL="http://localhost:3000" \
+  -e DATABASE_URL="file:/data/app.db" \
+  -v mortgage_data:/data \
+  --restart unless-stopped \
+  fury148/mortgage-calculator:latest
+```
+
+### Notes
+
 The app listens on port 3000 and stores its SQLite database in the
 `mortgage_data` named volume (mounted at `/data` inside the container), so
-data persists across `docker compose down` / `up`. Migrations are applied
-automatically on container start.
+data persists across restarts / `docker compose down` + `up`. Migrations are
+applied automatically on container start.
 
-To stop: `docker compose down` (add `-v` only if you intend to delete all data).
+To stop (compose): `docker compose down` (add `-v` only if you intend to
+delete all data). To stop (plain `docker run`): `docker stop mortgage-calculator
+&& docker rm mortgage-calculator` (the named volume survives unless you also
+`docker volume rm mortgage_data`).
 
 ## Tech stack
 
