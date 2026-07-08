@@ -30,21 +30,20 @@ ambiguity (see the comment in `.env.example`).
 
 ## Self-hosting with Docker
 
-### Option A: build from source
+### Option A: pull the prebuilt image (default)
+
+`docker-compose.yml` uses the prebuilt
+[`fury148/mortgage-calculator`](https://hub.docker.com/r/fury148/mortgage-calculator)
+image from Docker Hub, so no build step is needed:
 
 ```bash
 cp .env.example .env
 # edit .env: set NEXTAUTH_SECRET (openssl rand -base64 32) and NEXTAUTH_URL
 # to the address you'll access the app at
-docker compose up --build -d
+docker compose up -d
 ```
 
-### Option B: pull the prebuilt image
-
-A prebuilt image is published at
-[`fury148/mortgage-calculator`](https://hub.docker.com/r/fury148/mortgage-calculator)
-on Docker Hub. Point `docker-compose.yml`'s `build: .` at `image:
-fury148/mortgage-calculator:latest` instead, or run it directly:
+Or run it directly without compose:
 
 ```bash
 docker run -d \
@@ -56,6 +55,17 @@ docker run -d \
   -v mortgage_data:/data \
   --restart unless-stopped \
   fury148/mortgage-calculator:latest
+```
+
+### Option B: build from source
+
+To build a local image instead (e.g. after making code changes), replace
+`image: fury148/mortgage-calculator:latest` in `docker-compose.yml` with
+`build: .`, then:
+
+```bash
+cp .env.example .env
+docker compose up --build -d
 ```
 
 ### Notes
