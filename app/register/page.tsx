@@ -2,7 +2,6 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { input, button, label as labelClass } from "@/lib/ui";
 
@@ -39,18 +38,12 @@ function RegisterForm() {
     });
 
     const data = await res.json();
+    setLoading(false);
     if (!res.ok) {
       setError(data.error ?? "Registration failed");
-      setLoading(false);
       return;
     }
 
-    const result = await signIn("credentials", { email, password, redirect: false });
-    setLoading(false);
-    if (result?.error) {
-      setError("Account created, but login failed. Try logging in manually.");
-      return;
-    }
     router.push("/dashboard");
     router.refresh();
   }

@@ -1,15 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { useRouter, usePathname } from "next/navigation";
+import { signOut, useSession } from "@/app/providers";
 import { LogOutIcon } from "@/components/icons";
 
 export function AppNav() {
-  const { data: session } = useSession();
+  const session = useSession();
   const pathname = usePathname();
+  const router = useRouter();
 
   if (!session) return null;
+
+  async function handleSignOut() {
+    await signOut();
+    router.push("/login");
+    router.refresh();
+  }
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
@@ -45,9 +52,9 @@ export function AppNav() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <span className="hidden text-sm text-secondary sm:inline">{session.user?.name}</span>
+          <span className="hidden text-sm text-secondary sm:inline">{session.name}</span>
           <button
-            onClick={() => signOut({ callbackUrl: "/login" })}
+            onClick={handleSignOut}
             aria-label="Log out"
             className="flex items-center gap-1.5 rounded-lg border border-border-strong px-2.5 py-1.5 text-sm font-medium text-secondary transition hover:bg-background hover:text-primary"
           >

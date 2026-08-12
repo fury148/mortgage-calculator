@@ -15,7 +15,7 @@ cd mortgage-calculator
 
 ```bash
 npm install
-cp .env.example .env   # then edit DATABASE_URL to an absolute path and generate NEXTAUTH_SECRET
+cp .env.example .env   # then edit DATABASE_URL to an absolute path and generate JWT_SECRET
 npx prisma migrate dev
 npm run dev
 ```
@@ -38,8 +38,7 @@ image from Docker Hub, so no build step is needed:
 
 ```bash
 cp .env.example .env
-# edit .env: set NEXTAUTH_SECRET (openssl rand -base64 32) and NEXTAUTH_URL
-# to the address you'll access the app at
+# edit .env: set JWT_SECRET (openssl rand -base64 32)
 docker compose up -d
 ```
 
@@ -49,8 +48,7 @@ Or run it directly without compose:
 docker run -d \
   --name mortgage-calculator \
   -p 3000:3000 \
-  -e NEXTAUTH_SECRET="$(openssl rand -base64 32)" \
-  -e NEXTAUTH_URL="http://localhost:3000" \
+  -e JWT_SECRET="$(openssl rand -base64 32)" \
   -e DATABASE_URL="file:/data/app.db" \
   -v mortgage_data:/data \
   --restart unless-stopped \
@@ -82,4 +80,7 @@ delete all data). To stop (plain `docker run`): `docker stop mortgage-calculator
 
 ## Tech stack
 
-Next.js (App Router) + Prisma + SQLite + NextAuth (Credentials) + Tailwind CSS.
+Next.js 14 (App Router, Server Components, API routes) + Prisma + SQLite +
+jose (JWT auth) + Tailwind CSS. Ships as a single Docker container — the
+SQLite database lives on a mounted volume, no separate database container
+required.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/app/providers";
 import Link from "next/link";
 import { CURRENCIES } from "@/lib/currency";
 import type { ImportSummary } from "@/lib/importExport";
@@ -23,7 +23,7 @@ type HouseholdData = {
 };
 
 export default function HouseholdPage() {
-  const { data: session } = useSession();
+  const session = useSession();
   const [household, setHousehold] = useState<HouseholdData | null>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -49,7 +49,7 @@ export default function HouseholdPage() {
     load();
   }, []);
 
-  const myMembership = household?.members.find((m) => m.user.id === session?.user?.id);
+  const myMembership = household?.members.find((m) => m.user.id === session?.id);
   const isOwner = myMembership?.role === "owner";
   const inviteLink =
     typeof window !== "undefined" && household

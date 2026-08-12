@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 
 export class AuthzError extends Error {
@@ -12,11 +11,11 @@ export class AuthzError extends Error {
 
 /** Resolves the signed-in user's id, or throws a 401. */
 export async function requireUserId(): Promise<string> {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
+  const session = await getSession();
+  if (!session?.id) {
     throw new AuthzError("Not authenticated", 401);
   }
-  return session.user.id;
+  return session.id;
 }
 
 /** Resolves the signed-in user's household id, or throws 401/403. */

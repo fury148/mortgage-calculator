@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/app/providers";
 import { HomeIcon, UsersIcon } from "@/components/icons";
 
 export function BottomNav() {
-  const { data: session } = useSession();
+  const session = useSession();
   const pathname = usePathname();
 
   if (!session) return null;
